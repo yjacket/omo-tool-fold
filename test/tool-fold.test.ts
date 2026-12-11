@@ -1640,6 +1640,27 @@ describe("thread grouping", () => {
 		expect(rendered).not.toContain("delivered");
 	});
 
+	test("omo 5.1.106 receipt kinds (new_turn, steer, follow_up) fold like the old ones", async () => {
+		const host = makeHost();
+		const { session } = await load(host);
+		installThreads(host);
+		const send = session.getToolDefinition("thread_send");
+		const handoff = session.getToolDefinition("thread_handoff");
+		const cards = [
+			...["new_turn", "steer", "follow_up"].map((kind) =>
+				toolCard("thread_send", send, kind, receipt({ thread_id: "thr_1", delivery: { kind } }), { thread: "thr_1", message: "go" }),
+			),
+			toolCard("thread_handoff", handoff, "handoff", receipt({ thread_id: "thr_2", delivery: { kind: "new_turn" } }), { thread: "thr_2", message: "go" }),
+		];
+		const projected = transcript(host, cards).project();
+		expect(projected).toHaveLength(1);
+		const rendered = (projected[0] as Grouped).render(80).join("\n");
+		expect(rendered).toContain("thread_send thr_1 new_turn");
+		expect(rendered).toContain("thread_send thr_1 steer");
+		expect(rendered).toContain("thread_send thr_1 follow_up");
+		expect(rendered).toContain("thread_handoff thr_2 new_turn");
+	});
+
 	test("error, incomplete and decision receipts stay native", async () => {
 		const host = makeHost();
 		const { session } = await load(host);
