@@ -88,7 +88,8 @@ const THREAD_TOOLS = new Set([
 	"thread_outbox",
 	"thread_outbox_ack",
 ]);
-const THREAD_DELIVERIES = new Set(["steered", "started", "queued", "queued_offline"]);
+// omo 5.1.106 renamed started/steered/queued to new_turn/steer/follow_up; older omo still sends the old names.
+const THREAD_DELIVERIES = new Set(["new_turn", "steer", "follow_up", "steered", "started", "queued", "queued_offline"]);
 const THREAD_REPORT_KINDS = new Set(["milestone", "report", "completion"]);
 
 /** Audited default-rendered controls: summarized only inside a run, never given renderer slots. */
